@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Generador de Carnet / DNI</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: Arial, sans-serif;
+        background: #f0f2f5;
+        min-height: 100vh;
+        padding: 2rem;
+        color: #333;
+      }
+
+      h1 {
+        text-align: center;
+        margin-bottom: 2rem;
+        font-size: 1.5rem;
+        color: #1a3a6b;
+      }
+
+      .contenedor {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        max-width: 900px;
+        margin: 0 auto;
+        align-items: start;
+      }
+
+      /* --- FORMULARIO --- */
+      .formulario {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .formulario h2 {
+        font-size: 1rem;
+        color: #1a3a6b;
+        margin-bottom: 4px;
+      }
+
+      .campo {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .campo label {
+        font-size: 12px;
+        color: #666;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .campo input,
+      .campo select {
+        padding: 8px 10px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 14px;
+        color: #333;
+        transition: border-color 0.2s;
+      }
+
+      .campo input:focus,
+      .campo select:focus {
+        outline: none;
+        border-color: #1a3a6b;
+      }
+
+      .fila-doble {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      /* --- VISTA PREVIA --- */
+      .preview-titulo {
+        font-size: 13px;
+        color: #666;
+        margin-bottom: 10px;
+        font-weight: 600;
+      }
+
+      #carnet {
+        background: linear-gradient(145deg, #1a3a6b 0%, #0e2247 100%);
+        border-radius: 12px;
+        padding: 20px;
+        color: white;
+        font-family: "Courier New", monospace;
+        position: relative;
+        overflow: hidden;
+        min-height: 220px;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+      }
+
+      /* decoracion de fondo */
+      #carnet::before {
+        content: "";
+        position: absolute;
+        top: -40px;
+        right: -40px;
+        width: 140px;
+        height: 140px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.04);
+      }
+      #carnet::after {
+        content: "";
+        position: absolute;
+        bottom: -50px;
+        left: -30px;
+        width: 180px;
+        height: 180px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.03);
+      }
+
+      .carnet-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 16px;
+        position: relative;
+        z-index: 1;
+      }
+
+      .carnet-pais {
+        font-size: 9px;
+        letter-spacing: 3px;
+        color: #8badd4;
+        margin-bottom: 2px;
+      }
+
+      .carnet-titulo {
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        color: #e8c97a;
+      }
+
+      .carnet-badge {
+        background: #e8c97a;
+        color: #0e2247;
+        font-size: 9px;
+        font-weight: 700;
+        padding: 3px 8px;
+        border-radius: 4px;
+        letter-spacing: 1px;
+      }
+
+      .carnet-body {
+        display: flex;
+        gap: 16px;
+        position: relative;
+        z-index: 1;
+      }
+
+      #fotoPreview {
+        width: 72px;
+        height: 90px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1.5px dashed rgba(255, 255, 255, 0.25);
+        border-radius: 6px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        font-size: 10px;
+        color: rgba(255, 255, 255, 0.35);
+        text-align: center;
+        line-height: 1.4;
+      }
+
+      #fotoPreview img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 4px;
+      }
+
+      .carnet-datos {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .dato-etiqueta {
+        font-size: 8px;
+        color: #8badd4;
+        letter-spacing: 1px;
+      }
+
+      .dato-valor {
+        font-size: 12px;
+        color: white;
+        min-height: 16px;
+      }
+
+      .dato-nombre .dato-valor {
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 1px;
+      }
+
+      .grilla-datos {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .carnet-footer {
+        margin-top: 14px;
+        padding-top: 10px;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: relative;
+        z-index: 1;
+      }
+
+      .dato-dni {
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: 3px;
+        color: #e8c97a;
+        min-height: 26px;
+      }
+
+      .carnet-mrz {
+        font-size: 7px;
+        color: rgba(255, 255, 255, 0.2);
+        letter-spacing: 2px;
+        margin-top: 2px;
+      }
+
+      /* --- BOTON DESCARGAR --- */
+      .btn-descargar {
+        display: block;
+        width: 100%;
+        margin-top: 14px;
+        padding: 10px;
+        background: #1a3a6b;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+
+      .btn-descargar:hover {
+        background: #0e2247;
+      }
+
+      /* --- RESPONSIVE --- */
+      @media (max-width: 640px) {
+        .contenedor {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Generador de Carnet / DNI</h1>
+
+    <div class="contenedor">
+      <!-- FORMULARIO -->
+      <div class="formulario">
+        <h2>Completá tus datos</h2>
+
+        <div class="campo">
+          <label for="nombre">Apellido y nombres</label>
+          <input
+            type="text"
+            id="nombre"
+            placeholder="Ej: PEREZ JUAN"
+            oninput="actualizar()"
+          />
+        </div>
+
+        <div class="campo">
+          <label for="dni">Número de documento</label>
+          <input
+            type="text"
+            id="dni"
+            placeholder="Ej: 38.123.456"
+            oninput="actualizar()"
+          />
+        </div>
+
+        <div class="fila-doble">
+          <div class="campo">
+            <label for="nacimiento">Fecha de nacimiento</label>
+            <input type="date" id="nacimiento" oninput="actualizar()" />
+          </div>
+          <div class="campo">
+            <label for="sexo">Sexo</label>
+            <select id="sexo" onchange="actualizar()">
+              <option value="">-</option>
+              <option value="M">M</option>
+              <option value="F">F</option>
+              <option value="X">X</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label for="nacionalidad">Nacionalidad</label>
+          <input
+            type="text"
+            id="nacionalidad"
+            placeholder="Ej: Argentina"
+            oninput="actualizar()"
+          />
+        </div>
+
+        <div class="campo">
+          <label for="vencimiento">Fecha de vencimiento</label>
+          <input type="date" id="vencimiento" oninput="actualizar()" />
+        </div>
+
+        <div class="campo">
+          <label for="fotoInput">Foto</label>
+          <input
+            type="file"
+            id="fotoInput"
+            accept="image/*"
+            onchange="cargarFoto(event)"
+          />
+        </div>
+      </div>
+
+      <!-- VISTA PREVIA -->
+      <div>
+        <p class="preview-titulo">Vista previa del carnet</p>
+
+        <div id="carnet">
+          <div class="carnet-header">
+            <div>
+              <div class="carnet-pais">REPÚBLICA ARGENTINA</div>
+              <div class="carnet-titulo">DOCUMENTO NACIONAL DE IDENTIDAD</div>
+            </div>
+            <div class="carnet-badge">ARG</div>
+          </div>
+
+          <div class="carnet-body">
+            <div id="fotoPreview">sin<br />foto</div>
+
+            <div class="carnet-datos">
+              <div class="dato-nombre">
+                <div class="dato-etiqueta">APELLIDO Y NOMBRES</div>
+                <div class="dato-valor" id="pNombre">—</div>
+              </div>
+              <div class="grilla-datos">
+                <div>
+                  <div class="dato-etiqueta">FECHA DE NACIMIENTO</div>
+                  <div class="dato-valor" id="pNacimiento">—</div>
+                </div>
+                <div>
+                  <div class="dato-etiqueta">SEXO</div>
+                  <div class="dato-valor" id="pSexo">—</div>
+                </div>
+                <div>
+                  <div class="dato-etiqueta">NACIONALIDAD</div>
+                  <div class="dato-valor" id="pNacionalidad">—</div>
+                </div>
+                <div>
+                  <div class="dato-etiqueta">VENCIMIENTO</div>
+                  <div class="dato-valor" id="pVencimiento">—</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="carnet-footer">
+            <div>
+              <div class="dato-etiqueta">NRO. DOCUMENTO</div>
+              <div class="dato-dni" id="pDni">—</div>
+            </div>
+            <div style="text-align: right">
+              <div class="dato-etiqueta" style="font-style: italic">
+                Renaper
+              </div>
+              <div class="carnet-mrz" id="pMrz">IDARGNNNNNNNNNNNNNNN</div>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-descargar" onclick="descargar()">
+          Descargar carnet como imagen
+        </button>
+      </div>
+    </div>
+
+    <!-- html2canvas para la descarga -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script>
+      function fmt(dateStr) {
+        if (!dateStr) return "—";
+        const [y, m, d] = dateStr.split("-");
+        return d + "/" + m + "/" + y;
+      }
+
+      function actualizar() {
+        const n = document.getElementById("nombre").value.toUpperCase() || "—";
+        const d = document.getElementById("dni").value || "—";
+        const nac = document.getElementById("nacimiento").value;
+        const s = document.getElementById("sexo").value || "—";
+        const na =
+          document.getElementById("nacionalidad").value.toUpperCase() || "—";
+        const v = document.getElementById("vencimiento").value;
+
+        document.getElementById("pNombre").textContent = n;
+        document.getElementById("pDni").textContent = d;
+        document.getElementById("pNacimiento").textContent = fmt(nac);
+        document.getElementById("pSexo").textContent = s;
+        document.getElementById("pNacionalidad").textContent = na;
+        document.getElementById("pVencimiento").textContent = fmt(v);
+
+        const clean = d.replace(/\D/g, "");
+        document.getElementById("pMrz").textContent = (
+          "IDARG" +
+          clean +
+          "0000000000"
+        ).substring(0, 20);
+      }
+
+      function cargarFoto(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const fp = document.getElementById("fotoPreview");
+          fp.innerHTML = "";
+          fp.style.border = "none";
+          const img = document.createElement("img");
+          img.src = ev.target.result;
+          fp.appendChild(img);
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function descargar() {
+        const el = document.getElementById("carnet");
+        html2canvas(el, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: null,
+        }).then((canvas) => {
+          const a = document.createElement("a");
+          a.download = "mi-carnet.png";
+          a.href = canvas.toDataURL("image/png");
+          a.click();
+        });
+      }
+    </script>
+  </body>
+</html>
